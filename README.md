@@ -4,6 +4,9 @@ A lightweight SKSE plugin for **Skyrim Special Edition / Anniversary Edition** t
 
 The plugin does **not** replace `controlmap.txt`, does not require an ESP, and does not store persistent data in your save.
 
+> **Current project version: 0.4.0.**  
+> Version 0.4.0 restructures the repository documentation and project memory. Runtime behavior is intentionally unchanged from the manually validated 0.3.3 implementation.
+
 ## Features
 
 - Prevents the native **Wait** action from reaching Skyrim's gameplay/menu handlers.
@@ -20,168 +23,129 @@ The plugin does **not** replace `controlmap.txt`, does not require an ESP, and d
 
 ## How it works
 
-Older versions removed the `Wait` mapping from `RE::ControlMap`. That stopped the Wait menu, but it also removed the mapping used contextually by some UI mods. RaceMenu, for example, uses Skyrim's vanilla `Wait` binding for its **Choose Texture** action.
+Disable Wait Runtime leaves `RE::ControlMap` untouched.
 
-Version 0.3.x leaves `RE::ControlMap` untouched.
+When SKSE reports `kInputLoaded`, the plugin registers an input filter with `BSInputDeviceManager` and places it before Skyrim's native input handlers. During normal unpaused gameplay, a transient button event whose user event is `Wait` is renamed before the native handlers process it.
 
-Starting with **0.3.3**, Disable Wait Runtime no longer waits for the Sleep/Wait menu to open and then closes it. Instead, it filters the transient input event itself:
+The physical key code and the actual Wait mapping are not changed. While a pausing menu is active, the plugin leaves the Wait user event untouched. This is important for UI mods such as RaceMenu, whose **Choose Texture** action can reuse Skyrim's Wait binding.
 
-1. The plugin registers an input sink when SKSE reports `kInputLoaded`.
-2. It moves that sink to the front of `BSInputDeviceManager`'s sink list while preserving the relative order of all existing sinks.
-3. During normal unpaused gameplay, if an input event carries the vanilla user event `Wait`, only that transient event is renamed before Skyrim's native handlers receive it.
-4. The physical key code and the `ControlMap` binding are not modified.
-5. While a pausing UI menu is active, the plugin leaves the `Wait` user event untouched so UI mods such as RaceMenu can continue to use it.
-
-This avoids both the compatibility problem of unbinding `Wait` and the instability of low-level UI hooks.
+The detailed implementation and historical rationale are documented in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/DECISIONS.md](docs/DECISIONS.md), and [docs/MEMORY.md](docs/MEMORY.md).
 
 ## Requirements
+
+### Users
 
 - Skyrim Special Edition / Anniversary Edition
 - SKSE64
 - Address Library for SKSE Plugins
 
-The project is built with **CommonLibSSE-NG**.
+**Skyrim VR is not supported by the current build manifest.**
+
+### Developers
+
+- Windows
+- Visual Studio / MSVC with the C++ desktop workload
+- CMake 3.21+
+- vcpkg
+- CommonLibSSE-NG, resolved through `commonlibsse-ng-flatrim`
 
 ## Installation
 
-Install the compiled release archive with Vortex or another mod manager.
+Install the release archive with Vortex or another mod manager.
 
-The release package contains:
+The archive contains:
 
-```text
-SKSE/
-└── Plugins/
-    └── DisableWaitRuntime.dll
-```
-
-Enable the mod and launch Skyrim through SKSE or your normal Skyrim Together setup.
-
-## Testing
-
-After loading a save:
-
-1. Make sure Skyrim's **Wait** action is assigned to `T` in the Controls menu.
-2. Press `T` during normal gameplay.
-3. Confirm that the native Wait menu does not open.
-4. Confirm that another mod using the physical `T` key can still react to it.
-5. Open RaceMenu and verify that **Choose Texture** still uses the vanilla Wait-bound key.
-6. Activate a bed and confirm that sleeping still works normally.
-
-The plugin log is written to:
-
-```text
-Documents/My Games/Skyrim Special Edition/SKSE/DisableWaitRuntime.log
-```
-
-## Building from source
-
-### Requirements
-
-- Visual Studio with the C++ desktop workload
-- CMake
-- vcpkg
-- CommonLibSSE-NG
-
-Set the `VCPKG_ROOT` environment variable to your vcpkg installation, then run:
-
-```bat
-build_release.bat
-```
-
-The build script reads the project version from `VERSION`, configures CMake, compiles the plugin, stages the Vortex package under `package/`, and creates the versioned release archive under `dist/`.
-
-For the current version, the output is:
-
-```text
-package/
-└── SKSE/
+    SKSE/
     └── Plugins/
         └── DisableWaitRuntime.dll
 
-dist/
-└── Disable-Wait-Runtime-v0.3.3.zip
-```
+Launch Skyrim through SKSE or your normal Skyrim Together setup.
 
-The ZIP itself contains only the deployable `SKSE/` tree.
+## Configuration and usage
 
-## Versioning
+There is nothing to configure.
 
-`VERSION` is the source of truth for the project version.
-
-Current source version: **v0.3.3**
-
-Versioning policy:
-
-- Small fixes and minor maintenance changes increment the third number: `0.3.2` → `0.3.3`.
-- Larger feature or behavior changes increment the second number and reset the third to zero: `0.3.3` → `0.4.0`.
-- `CMakeLists.txt`, the plugin log version, and the deployment ZIP name derive their version from `VERSION`.
-- `README.md` and package metadata must be updated whenever `VERSION` changes.
-
-## Changelog
-
-### 0.3.3
-
-- Replaced the delayed Sleep/Wait menu-closing approach with input-event filtering.
-- Moves the Disable Wait Runtime input sink ahead of Skyrim's native input handlers.
-- Neutralizes only the transient gameplay `Wait` user event.
-- Preserves the physical key code and the `ControlMap` mapping for RaceMenu and other hotkey mods.
-- No low-level executable hook or trampoline.
-
-### 0.3.2
-
-- Removed the low-level `UIMessageQueue::AddMessage` branch hook that could crash during SKSE plugin startup.
-- Replaced the hook with CommonLib/SKSE input and menu event sinks.
-- Preserved the vanilla `Wait` mapping for RaceMenu compatibility.
-
-### 0.3.1
-
-- Fixed the CommonLibSSE-NG 3.5.3 hook build by using the SKSE trampoline API for the branch hook.
-
-### 0.3.0
-
-- Reworked Wait suppression so the vanilla `Wait` mapping is preserved.
-- Added RaceMenu compatibility for actions that query Skyrim's Wait binding, including **Choose Texture**.
-
-## Project structure
-
-```text
-DisableWaitRuntime/
-├── .gitignore
-├── LICENSE
-├── README.md
-├── VERSION
-├── CMakeLists.txt
-├── vcpkg.json
-├── vcpkg-configuration.json
-├── build_release.bat
-└── src/
-    ├── PCH.h
-    └── plugin.cpp
-```
-
-Generated build artifacts are kept out of source control:
-
-```text
-build/
-package/
-dist/
-```
+Keep Skyrim's Wait action assigned normally (for example to the default `T` key). During gameplay, Disable Wait Runtime prevents the native Wait action from being processed while keeping that binding available to compatible UI mods and the physical key available to other hotkey systems.
 
 ## Compatibility
 
-The plugin is intended for Skyrim SE/AE runtimes supported by CommonLibSSE-NG.
+The current architecture was introduced in 0.3.3 after a RaceMenu incompatibility was reported with the older unbinding approach.
 
-Because it preserves Skyrim's control mapping and filters only the transient gameplay input event, it is less invasive than replacing `controlmap.txt`, removing the Wait binding entirely, or patching executable code.
+Known design points:
 
-### RaceMenu
+- RaceMenu's Wait-bound UI use is preserved while its pausing menu is active.
+- Mods that read the physical key code can still use the key.
+- A gameplay input sink that runs after Disable Wait Runtime and specifically requires `userEvent == "Wait"` will instead see the consumed event name.
+- Non-pausing menus that reuse Wait have not been exhaustively tested.
 
-Version 0.3.x is designed to preserve RaceMenu's **Choose Texture** shortcut. RaceMenu can continue to query and receive the vanilla `Wait` mapping while its pausing menu is active.
+See [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md) for historical regressions and current limitations.
+
+## Building and packaging
+
+Set `VCPKG_ROOT` to your vcpkg installation and run:
+
+    build_release.bat
+
+Expected outputs:
+
+    package/
+    └── SKSE/
+        └── Plugins/
+            └── DisableWaitRuntime.dll
+
+    dist/
+    └── Disable-Wait-Runtime-v0.4.0.zip
+
+The ZIP itself contains only the deployable `SKSE/` tree.
+
+Full setup and debugging instructions are in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+
+## Testing
+
+There are currently no automated tests or CI workflows.
+
+The reference validation is an in-game manual test covering native Wait suppression, the shared physical key, RaceMenu, and sleeping. Version 0.3.3 was reported by the maintainer as building and working in the target environment.
+
+Do not treat 0.4.0 as runtime-revalidated until the manual test has been rerun after pulling the documentation/version update.
+
+See [docs/TESTING.md](docs/TESTING.md).
+
+## Versioning
+
+`VERSION` is the source of truth.
+
+Project policy:
+
+- bug fixes and minor feature additions increment the third number;
+- substantial structural changes increment the second number and reset the third number.
+
+CMake, the plugin log version, and release ZIP name derive from `VERSION`. Package metadata and documentation must be updated with it.
+
+See [CHANGELOG.md](CHANGELOG.md) for the version history.
+
+## Project documentation
+
+Development agents should start with [AGENTS.md](AGENTS.md).
+
+Detailed documentation:
+
+- [Documentation index](docs/INDEX.md)
+- [Persistent project memory](docs/MEMORY.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Technical decisions](docs/DECISIONS.md)
+- [Requirements](docs/REQUIREMENTS.md)
+- [Current status](docs/STATUS.md)
+- [Known issues](docs/KNOWN_ISSUES.md)
+- [Roadmap](docs/ROADMAP.md)
+- [Development guide](docs/DEVELOPMENT.md)
+- [Testing](docs/TESTING.md)
+- [Handover](docs/HANDOVER.md)
 
 ## Uninstallation
 
-Disable or remove the mod and restart Skyrim.
+Remove the mod and restart Skyrim.
 
-The plugin does not persistently modify Skyrim's controls or save data. No save cleaning is required.
+Disable Wait Runtime does not persistently modify controls or save data. No save cleaning is required.
 
 ## License
 
