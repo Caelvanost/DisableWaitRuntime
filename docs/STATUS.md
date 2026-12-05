@@ -1,13 +1,13 @@
 # État actuel du projet
 
 **Date de mise à jour** : 2026-12-06  
-**Branche auditée** : `main`  
-**Version après restructuration** : `0.4.0`  
-**Dernière version runtime validée** : `0.3.3`
+**Branche auditée et mise à jour** : `main`  
+**Version actuelle** : `0.4.0`  
+**Dernière version runtime validée en jeu** : `0.3.3`
 
 ## Résumé
 
-Le plugin est fonctionnel selon la dernière validation manuelle connue. La restructuration 0.4.0 ajoute la mémoire documentaire et ne modifie pas volontairement le comportement de `src/plugin.cpp`.
+La restructuration documentaire est terminée. La 0.4.0 ajoute la mémoire persistante et l'architecture documentaire du dépôt. Aucun changement volontaire n'a été apporté au comportement runtime : `src/plugin.cpp` et `src/PCH.h` ont conservé exactement leurs blobs Git de la 0.3.3.
 
 ## Fonctionnalités opérationnelles
 
@@ -25,10 +25,9 @@ Le plugin est fonctionnel selon la dernière validation manuelle connue. La rest
 
 Aucune fonctionnalité runtime n'est actuellement marquée comme en cours.
 
-La tâche en cours au moment de ce document est la formalisation documentaire du dépôt.
-
 ## À vérifier
 
+- Rebuild local de la 0.4.0 après la restructuration documentaire/version.
 - Compatibilité exhaustive avec les menus non pausants.
 - Comportement avec manette.
 - Autres runtimes SE/AE supportés par CommonLibSSE-NG.
@@ -37,7 +36,7 @@ La tâche en cours au moment de ce document est la formalisation documentaire du
 
 ## Tests
 
-### Confirmé
+### Confirmé historiquement
 
 Le 31 août 2026, après l'implémentation 0.3.3 :
 - le build a réussi ;
@@ -45,18 +44,28 @@ Le 31 août 2026, après l'implémentation 0.3.3 :
 
 Le développement ciblait Skyrim SSE 1.6.1170 avec Skyrim Together et une modlist importante.
 
-### Non automatisé
+### Vérifications effectuées pendant la restructuration 0.4.0
 
-- Aucun test unitaire.
-- Aucun test d'intégration automatisé.
-- Aucun workflow CI visible dans le dépôt au moment de l'audit.
-- Aucun build n'a été exécuté depuis cette session de restructuration documentaire.
+- `VERSION` = `0.4.0`.
+- `vcpkg.json.version-string` = `0.4.0`.
+- Tous les fichiers documentaires demandés existent.
+- Tous les liens Markdown relatifs vérifiés pointent vers des fichiers existants.
+- Comparaison Git avec le dernier commit runtime 0.3.3 : aucun changement dans `src/plugin.cpp` ni `src/PCH.h`.
+- Blob `src/plugin.cpp` conservé : `135a6a622dab784441392e1600dbe6f549b53d61`.
+- Blob `src/PCH.h` conservé : `a832007490374e3dda8be691d8c01b2ecea4a2a5`.
+
+### Non exécuté dans cette session
+
+- Compilation de 0.4.0.
+- Lancement de Skyrim.
+- Tests manuels en jeu.
+- Tests automatisés : aucun n'existe actuellement.
 
 Voir [TESTING.md](TESTING.md).
 
 ## Blocages actuels
 
-Aucun blocage runtime connu confirmé sur la 0.3.3/0.4.0.
+Aucun blocage runtime connu confirmé sur la logique 0.3.3 conservée en 0.4.0.
 
 ## Dette technique
 
@@ -67,7 +76,7 @@ Aucun blocage runtime connu confirmé sur la 0.3.3/0.4.0.
 
 ## État Git et limites de l'audit
 
-L'audit a pu inspecter le dépôt GitHub distant, sa branche `main`, ses fichiers et son historique Git.
+L'audit a pu inspecter et modifier le dépôt GitHub distant, sa branche `main`, ses fichiers et son historique Git.
 
 **Non accessible depuis cette session** :
 - état du working tree local de la mainteneuse ;
@@ -79,7 +88,8 @@ Un nouvel agent travaillant sur une copie locale doit donc exécuter `git status
 
 ## Prochaines actions recommandées
 
-1. Sur une machine de développement, exécuter `git pull` puis vérifier `git status`.
+1. Sur la machine de développement, exécuter `git pull` puis `git status`.
 2. Compiler 0.4.0 avec `build_release.bat`.
-3. Rejouer le scénario manuel complet de [TESTING.md](TESTING.md), car la restructuration elle-même n'a pas été compilée dans cette session.
-4. Si souhaité, ajouter une CI Windows comme amélioration séparée.
+3. Rejouer TC-01 à TC-04 de [TESTING.md](TESTING.md).
+4. Reporter les résultats dans ce fichier et [HANDOVER.md](HANDOVER.md).
+5. Si souhaité, traiter la CI Windows comme une amélioration séparée.
