@@ -21,12 +21,14 @@ La solution fonctionnelle retenue depuis 0.3.3 filtre le `userEvent` transitoire
 ## État actuel
 
 - Branche : `main`.
-- Version après restructuration documentaire : `0.4.0`.
+- Version : `0.4.0`.
+- Restructuration documentaire : terminée le 6 décembre 2026.
 - Comportement runtime : identique intentionnellement à 0.3.3.
 - Code principal : `src/plugin.cpp`.
 - Build : `build_release.bat`.
 - Tests automatisés : aucun.
-- Dernière validation manuelle connue : 0.3.3, build et fonctionnement confirmés le 31 août 2026.
+- Dernière validation manuelle en jeu : 0.3.3, build et fonctionnement confirmés le 31 août 2026.
+- 0.4.0 n'a pas encore été recompilée/testée en jeu dans le cadre de la restructuration.
 
 ## Derniers problèmes importants
 
@@ -57,12 +59,21 @@ La fermeture différée du menu était stable mais n'empêchait pas Wait de s'af
 
 `ControlMap` et `idCode` ne sont pas modifiés.
 
+## Vérifications de la restructuration
+
+La session du 6 décembre 2026 a vérifié :
+- présence de toute l'architecture documentaire demandée ;
+- cohérence `VERSION` / `vcpkg.json` à 0.4.0 ;
+- absence de lien Markdown relatif cassé parmi les documents créés/modifiés ;
+- absence de modification de `src/plugin.cpp` et `src/PCH.h` par rapport au dernier état 0.3.3 ;
+- diff Git limité à la documentation, aux métadonnées de version et aux protections `.gitignore`.
+
 ## Précautions
 
 - L'accès direct à `source->sinks` et `source->lock` est une dette technique à revalider lors d'une mise à jour CommonLib.
 - Un mod placé après le filtre et dépendant spécifiquement du nom `Wait` en gameplay ne le verra plus.
 - La compatibilité avec des menus non pausants utilisant Wait n'est pas exhaustive.
-- Aucun test n'est automatisé : compiler et tester en jeu avant publication.
+- Aucun test n'est automatisé : compiler et tester en jeu avant publication d'une nouvelle version runtime.
 
 ## Reprise concrète
 
@@ -88,6 +99,6 @@ La session du 6 décembre 2026 n'avait pas accès :
 
 Si ces sources existent sur la machine de reprise, les examiner avant de conclure qu'elles sont déjà intégrées.
 
-## Prochaine action recommandée
+## Prochaine action concrète
 
-Compiler la 0.4.0 sur la machine de développement et rejouer TC-01 à TC-04. Si le comportement est identique à 0.3.3, marquer cette validation dans STATUS et ce document.
+Compiler la 0.4.0 sur la machine de développement et rejouer TC-01 à TC-04. Si le comportement est identique à 0.3.3, consigner cette validation dans STATUS et ce document.
