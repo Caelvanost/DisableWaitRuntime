@@ -37,6 +37,15 @@ CMakeUserPresets.json
 # Logs
 *.log
 
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Local AI/development-agent state
+.codex/
+.chatgpt/
+
 # Temporary files
 *.tmp
 *.bak
